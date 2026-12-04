@@ -1,0 +1,55 @@
+{
+  "name": "tributolab",
+  "version": "0.1.0",
+  "description": "Educational Brazilian tax reform calculation and testing platform.",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "nest build",
+    "start": "node dist/main.js",
+    "start:dev": "nest start --watch",
+    "lint": "eslint \"{src,tests}/**/*.ts\"",
+    "format": "prettier --check \"{src,tests}/**/*.ts\" \"*.{json,md,yml}\"",
+    "format:write": "prettier --write \"{src,tests}/**/*.ts\" \"*.{json,md,yml}\"",
+    "test": "playwright test",
+    "test:unit": "playwright test tests/unit",
+    "test:api": "playwright test tests/api",
+    "test:sut": "playwright test --config playwright.sut.config.ts",
+    "test:coverage": "c8 --check-coverage --lines 90 --all --extension .ts --include src/tax-engine/** node --import tsx ./node_modules/@playwright/test/cli.js test tests/unit"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.1.6",
+    "@nestjs/core": "^11.1.6",
+    "@nestjs/platform-express": "^11.1.6",
+    "@nestjs/swagger": "^11.2.0",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.2",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.34.0",
+    "@nestjs/cli": "^11.0.10",
+    "@nestjs/schematics": "^11.0.7",
+    "@nestjs/testing": "^11.1.6",
+    "@playwright/test": "^1.55.0",
+    "@types/express": "^5.0.3",
+    "@types/node": "^22.17.2",
+    "c8": "^10.1.3",
+    "eslint": "^9.34.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.4",
+    "globals": "^16.3.0",
+    "prettier": "^3.6.2",
+    "source-map-support": "^0.5.21",
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2",
+    "typescript-eslint": "^8.41.0"
+  }
+}

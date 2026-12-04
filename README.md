@@ -1,0 +1,187 @@
+# TributoLab
+
+[![CI](https://github.com/your-github-user/tributolab/actions/workflows/ci.yml/badge.svg)](https://github.com/your-github-user/tributolab/actions/workflows/ci.yml)
+
+TributoLab is an open-source QA Automation platform for Brazilian tax-reform systems. It validates the public [Receita Federal Regular Regime Calculator](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular) as its primary system under test (SUT), with contract, regression, and scenario-based API testing.
+
+> **QA platform, not a competing tax calculator.** The retained direct-rate engine is an educational test-control component. TributoLab does not claim to implement or replace official fiscal assessment rules.
+
+## Architecture
+
+```text
+Playwright scenarios → official-calculator adapter → Receita Federal SUT
+       └────────────→ regression baseline / HTML report
+
+TributoLab API → retained educational tax engine → rule metadata
+```
+
+- `src/tax-engine`: pure, framework-independent calculation engine.
+- `src/tax-calculation`: REST contract, validation, and application service.
+- `src/tax-rules`: versioned metadata for the active educational rule.
+- `src/official-calculator`: HTTP adapter and selective regression-difference utility for the official SUT.
+- `tests`: Playwright unit and API tests, plus reusable JSON fixtures.
+
+## Technology
+
+Node.js, TypeScript, NestJS, Swagger/OpenAPI, Playwright, PostgreSQL (container prepared for future persistence), Docker Compose, GitHub Actions, ESLint, and Prettier.
+
+## Quick start
+
+Prerequisites: Node.js 22+ and npm.
+
+```bash
+npm ci
+npm run start:dev
+```
+
+The API listens at `http://localhost:3000`. Swagger is available at `http://localhost:3000/api/docs`.
+
+For a containerized local API and PostgreSQL:
+
+```bash
+docker compose up --build
+```
+
+The bundled database uses PostgreSQL's `trust` mode only inside the local Compose network. Do not use that configuration in a deployed environment.
+
+## API example
+
+```bash
+curl -X POST http://localhost:3000/api/v1/tax-calculations \
+  -H "Content-Type: application/json" \
+  -d "{\"operationDate\":\"2026-01-15\",\"operationValueInCents\":100000,\"ibsRateBasisPoints\":10,\"cbsRateBasisPoints\":90}"
+```
+
+```json
+{
+  "calculationBaseInCents": 100000,
+  "ibsAmountInCents": 100,
+  "cbsAmountInCents": 900,
+  "totalTaxesInCents": 1000,
+  "totalOperationAmountInCents": 101000,
+  "ruleVersion": "direct-rate-educational-v1",
+  "disclaimer": "Educational simulation only; not an official fiscal assessment."
+}
+```
+
+`10` basis points means `0.1%`; `90` means `0.9%`. Thus, for R$ 1,000.00, the example produces R$ 1.00 IBS, R$ 9.00 CBS, R$ 10.00 in taxes, and R$ 1,010.00 total.
+
+## Financial precision and rule versioning
+
+Amounts are integer cents. The engine calculates intermediary values with `bigint`, never binary floating point. Fractions of a cent are rounded using **half up**: a half-cent rounds upward. The returned rule version is `direct-rate-educational-v1`; its technical scope and disclaimer are in [the Portuguese tax-reform context](docs/tax-reform-context.pt-BR.md).
+
+## Quality commands
+
+```bash
+npm run format       # validates Prettier
+npm run lint         # runs ESLint
+npm run build        # compiles the API
+npm test             # unit and API suites
+npm run test:coverage
+```
+
+The Playwright suite includes data-driven calculation scenarios, input validation, boundary values, rounding, regression coverage, and response-contract assertions. CI executes formatting, linting, build, tests, coverage, and uploads the test reports on pushes and pull requests.
+
+## Official calculator as SUT
+
+The Receita Federal calculator is a separate application and must be running before its integration suite can execute. The instructions below are the recommended **Windows + PowerShell** workflow.
+
+### 1. Install prerequisites
+
+Install Node.js 22+ for TributoLab, Git, and **JDK 25** for the official calculator. The following installs Eclipse Temurin JDK 25 with WinGet:
+
+```powershell
+winget install EclipseAdoptium.Temurin.25.JDK
+```
+
+Close and reopen PowerShell after installation, then confirm:
+
+```powershell
+java -version
+javac -version
+```
+
+Both commands must report Java 25. If PowerShell blocks `npm.ps1` or `npx.ps1`, use the `.cmd` commands shown below. They do not require an execution-policy change.
+
+### 2. Clone and prepare the official SUT
+
+Run these commands once. The Flyway migration creates the SQLite database required by the official application's `offline` profile.
+
+```powershell
+cd C:\Users\YOUR_USER\OneDrive\Documentos\Projects
+git clone https://github.com/ReceitaFederal/calculadora-rtc-regime-regular.git
+cd calculadora-rtc-regime-regular
+
+New-Item -ItemType Directory -Force calculadora\db
+.\mvnw.cmd flyway:migrate "-Dflyway.configFiles=flyway\flyway-pro.conf" --batch-mode --errors
+```
+
+Replace `YOUR_USER` with your Windows user name. If the repository was already cloned, start from its existing folder and run only the migration command when its database needs to be rebuilt.
+
+### 3. Start the official calculator
+
+Keep this terminal open while testing:
+
+```powershell
+cd C:\Users\YOUR_USER\OneDrive\Documentos\Projects\calculadora-rtc-regime-regular
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=offline"
+```
+
+Wait until the application has started, then verify its Swagger UI at [http://localhost:8080/api/swagger-ui.html](http://localhost:8080/api/swagger-ui.html).
+
+Stop the SUT later with `Ctrl+C` in this terminal.
+
+### 4. Run TributoLab against the SUT
+
+Open a **second** PowerShell terminal and run:
+
+```powershell
+cd C:\Users\YOUR_USER\OneDrive\Documentos\Projects\tributolab
+$env:RFB_CALCULATOR_BASE_URL = 'http://localhost:8080/api/calculadora'
+npm.cmd run test:sut
+```
+
+Expected result:
+
+```text
+7 passed
+```
+
+The suite checks documented regular-regime and observability behavior, a `REG-011` error lookup, CBS/IBS classifications, NCM selective-tax metadata, and the 2027 unified-base example. It compares selected observability fields with a committed regression baseline.
+
+### 5. View the HTML test report
+
+After the test finishes, still in the TributoLab terminal:
+
+```powershell
+npx.cmd playwright show-report
+```
+
+Open the address shown in the terminal, usually [http://localhost:9323](http://localhost:9323).
+
+### Local-only mode
+
+Without `RFB_CALCULATOR_BASE_URL`, the SUT tests are marked as `skipped`; the independent TributoLab API, unit, and API tests remain runnable:
+
+```powershell
+npm.cmd test
+npm.cmd run lint
+npm.cmd run build
+npm.cmd run test:coverage
+```
+
+See [the integration guide](docs/official-calculator-integration.pt-BR.md) for baseline governance and version comparisons.
+
+## Roadmap
+
+- [x] Educational direct IBS/CBS calculation engine retained as a test control
+- [x] Official Receita Federal SUT adapter and scenario-based API regression suite
+- [x] Validated TributoLab REST API and Swagger documentation
+- [x] Playwright HTML reports and GitHub Actions CI
+- [ ] Run the official SUT in a dedicated CI environment with Java 25 and Flyway
+- [ ] Capture approved baselines for each official-calculator release
+- [ ] PostgreSQL persistence and calculation audit trail for test executions
+
+## License
+
+MIT. See [LICENSE](LICENSE).

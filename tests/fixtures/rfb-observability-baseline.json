@@ -1,0 +1,26 @@
+{
+  "objetos": [
+    { "nObj": 1, "estadoItem": "CALCULO_SIMULADO" },
+    { "nObj": 2, "estadoItem": "CALCULO_SIMULADO" },
+    {
+      "nObj": 3,
+      "estadoItem": "CALCULO_SIMULADO",
+      "tribCalc": {
+        "IBSCBS": {
+          "gIBSCBS": { "vIBS": "0.48", "gCBS": { "vCBS": "42.24" } }
+        }
+      }
+    },
+    {
+      "nObj": 4,
+      "estadoItem": "INCONSISTENCIA_ENTRADA",
+      "erros": [{ "code": "REG-011", "pointer": "#/itens/3/ncm" }]
+    }
+  ],
+  "total": {
+    "tribCalc": {
+      "ISTot": { "vIS": "15.00" },
+      "IBSCBSTot": { "gIBS": { "vIBS": "0.64" }, "gCBS": { "vCBS": "56.76" } }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "name": "acceptance example: R$ 1,000.00 with 0.1% IBS and 0.9% CBS",
+    "input": {
+      "operationDate": "2026-01-15",
+      "operationValueInCents": 100000,
+      "ibsRateBasisPoints": 10,
+      "cbsRateBasisPoints": 90
+    },
+    "expected": {
+      "calculationBaseInCents": 100000,
+      "ibsAmountInCents": 100,
+      "cbsAmountInCents": 900,
+      "totalTaxesInCents": 1000,
+      "totalOperationAmountInCents": 101000
+    }
+  },
+  {
+    "name": "zero value and zero rates",
+    "input": {
+      "operationDate": "2026-01-15",
+      "operationValueInCents": 0,
+      "ibsRateBasisPoints": 0,
+      "cbsRateBasisPoints": 0
+    },
+    "expected": {
+      "calculationBaseInCents": 0,
+      "ibsAmountInCents": 0,
+      "cbsAmountInCents": 0,
+      "totalTaxesInCents": 0,
+      "totalOperationAmountInCents": 0
+    }
+  },
+  {
+    "name": "half-up rounding at half a cent",
+    "input": {
+      "operationDate": "2026-01-15",
+      "operationValueInCents": 5,
+      "ibsRateBasisPoints": 1000,
+      "cbsRateBasisPoints": 0
+    },
+    "expected": {
+      "calculationBaseInCents": 5,
+      "ibsAmountInCents": 1,
+      "cbsAmountInCents": 0,
+      "totalTaxesInCents": 1,
+      "totalOperationAmountInCents": 6
+    }
+  }
+]
