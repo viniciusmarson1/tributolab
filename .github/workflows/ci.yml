@@ -18,7 +18,6 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm test
-      - run: npm run test:sut
       - run: npm run test:coverage
       - uses: actions/upload-artifact@v4
         if: always()
@@ -27,3 +26,59 @@ jobs:
           path: |
             playwright-report/
             coverage/
+
+  official-calculator-sut:
+    name: Official calculator SUT
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - run: npm ci
+      - name: Clone the pinned Receita Federal SUT
+        run: |
+          git clone --depth 1 --branch 1.7.3 \
+            https://github.com/ReceitaFederal/calculadora-rtc-regime-regular.git \
+            "$RUNNER_TEMP/calculadora-rtc-regime-regular"
+          echo "SUT_DIR=$RUNNER_TEMP/calculadora-rtc-regime-regular" >> "$GITHUB_ENV"
+      - name: Generate the official offline SQLite database
+        working-directory: ${{ env.SUT_DIR }}
+        run: |
+          mkdir -p calculadora/db
+          ./mvnw flyway:migrate -Dflyway.configFiles=flyway/flyway-pro.conf --batch-mode --errors
+      - name: Start the official calculator
+        working-directory: ${{ env.SUT_DIR }}
+        run: |
+          nohup ./mvnw spring-boot:run -Dspring-boot.run.profiles=offline \
+            > "$RUNNER_TEMP/calculadora-sut.log" 2>&1 &
+      - name: Wait for the official calculator API
+        run: |
+          for attempt in {1..30}; do
+            if curl --fail --silent --show-error http://127.0.0.1:8080/api/swagger-ui.html > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "The official calculator did not become ready."
+          cat "$RUNNER_TEMP/calculadora-sut.log"
+          exit 1
+      - name: Run SUT contract and regression tests
+        env:
+          RFB_CALCULATOR_BASE_URL: http://127.0.0.1:8080/api/calculadora
+        run: npm run test:sut
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: official-calculator-sut-reports
+          path: |
+            playwright-report/
+            test-results/
+            ${{ runner.temp }}/calculadora-sut.log

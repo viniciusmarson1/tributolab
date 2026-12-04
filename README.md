@@ -198,6 +198,8 @@ npm.cmd run build
 npm.cmd run test:coverage
 ```
 
+GitHub Actions runs this SUT suite in a dedicated Ubuntu job: it installs Java 25, pins the Receita Federal calculator to release `1.7.3`, generates its SQLite database, starts the offline profile, and uploads its Playwright report and SUT log as CI artifacts.
+
 See [the integration guide](docs/official-calculator-integration.pt-BR.md) for baseline governance and version comparisons.
 
 ## Roadmap
