@@ -9,6 +9,19 @@ TributoLab is an open-source QA Automation platform for Brazilian tax-reform sys
 ## Architecture
 
 ```text
+                       PRIMARY QA TARGET
+Playwright scenarios --> official-calculator adapter --> Receita Federal SUT
+        |                         |                         `-- official IBS/CBS contracts
+        |                         `-- regression baseline
+        `-- HTML report
+
+                    INDEPENDENT TEST CONTROL
+TributoLab API --> educational tax engine --> deterministic calculation checks
+```
+
+The Receita Federal calculator is the primary target of the QA suite. The TributoLab API and direct-rate engine are deliberately retained as an independent educational control; they do not reproduce or compete with the official calculator.
+
+```text
 Playwright scenarios → official-calculator adapter → Receita Federal SUT
        └────────────→ regression baseline / HTML report
 
@@ -159,6 +172,20 @@ npx.cmd playwright show-report
 ```
 
 Open the address shown in the terminal, usually [http://localhost:9323](http://localhost:9323).
+
+### What a real SUT run looks like
+
+The committed report capture below was generated from a real local run of the official calculator. It shows the seven SUT checks passing: observability, complete-operation rejection, error lookup, CBS/IBS classifications, a negative contract case, NCM selective-tax metadata, and unified-base calculation.
+
+![Playwright HTML report showing seven passing Receita Federal SUT tests](docs/assets/playwright-sut-report.png)
+
+### Two-minute interview demo
+
+1. Start the official calculator using step 3 above.
+2. In a second terminal, set `RFB_CALCULATOR_BASE_URL` and run `npm.cmd run test:sut`.
+3. Show the `7 passed` result.
+4. Run `npx.cmd playwright show-report` and open the HTML report.
+5. Open an individual test to show the request to `/api/calculadora/...`, response checks, and regression assertions.
 
 ### Local-only mode
 
