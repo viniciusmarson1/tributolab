@@ -108,7 +108,8 @@ Both commands must report Java 25. If PowerShell blocks `npm.ps1` or `npx.ps1`, 
 Run these commands once. The Flyway migration creates the SQLite database required by the official application's `offline` profile.
 
 ```powershell
-cd C:\Users\YOUR_USER\OneDrive\Documentos\Projects
+# Choose any local folder where you keep source code.
+cd C:\Projects
 git clone https://github.com/ReceitaFederal/calculadora-rtc-regime-regular.git
 cd calculadora-rtc-regime-regular
 
@@ -116,14 +117,14 @@ New-Item -ItemType Directory -Force calculadora\db
 .\mvnw.cmd flyway:migrate "-Dflyway.configFiles=flyway\flyway-pro.conf" --batch-mode --errors
 ```
 
-Replace `YOUR_USER` with your Windows user name. If the repository was already cloned, start from its existing folder and run only the migration command when its database needs to be rebuilt.
+`C:\Projects` is only an example; use any local development directory. If the repository was already cloned, start from its existing folder and run only the migration command when its database needs to be rebuilt.
 
 ### 3. Start the official calculator
 
 Keep this terminal open while testing:
 
 ```powershell
-cd C:\Users\YOUR_USER\OneDrive\Documentos\Projects\calculadora-rtc-regime-regular
+cd C:\Projects\calculadora-rtc-regime-regular
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=offline"
 ```
 
@@ -136,7 +137,7 @@ Stop the SUT later with `Ctrl+C` in this terminal.
 Open a **second** PowerShell terminal and run:
 
 ```powershell
-cd C:\Users\YOUR_USER\OneDrive\Documentos\Projects\tributolab
+cd C:\Projects\tributolab
 $env:RFB_CALCULATOR_BASE_URL = 'http://localhost:8080/api/calculadora'
 npm.cmd run test:sut
 ```
