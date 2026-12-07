@@ -27,6 +27,17 @@ The Receita Federal calculator is the primary target of the QA suite. The Tribut
 - `src/official-calculator`: HTTP adapter and selective regression-difference utility for the official SUT.
 - `tests`: Playwright unit and API tests, plus reusable JSON fixtures.
 
+### Test automation structure
+
+- `tests/api`, `tests/sut`, and `tests/unit`: readable business scenarios and assertions only.
+- `tests/support/api-clients`: Playwright HTTP clients for the TributoLab API and documented Receita Federal SUT endpoints.
+- `tests/support/fixtures` and `tests/fixtures`: fixture loading and versioned scenario data.
+- `tests/support/builders`: immutable payload preparation when a scenario varies from a fixture baseline.
+- `tests/support/assertions`: reusable API-contract assertions.
+- `src/common/config` and `playwright*.config.ts`: configuration and environment boundaries.
+
+There are no Page Objects because the current scope automates HTTP APIs, not browser interfaces. If a graphical interface is added later, its Page Objects will live separately from API clients.
+
 ## Technology
 
 Node.js, TypeScript, NestJS, Swagger/OpenAPI, Playwright, PostgreSQL (container prepared for future persistence), Docker Compose, GitHub Actions, ESLint, and Prettier.

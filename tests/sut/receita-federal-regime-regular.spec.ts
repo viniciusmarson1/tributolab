@@ -1,24 +1,19 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { findUnexpectedDifferences } from '../../src/official-calculator/comparison';
 import { getOfficialCalculatorBaseUrl } from '../../src/official-calculator/official-calculator.config';
+import { ReceitaFederalCalculatorClient } from '../support/api-clients/receita-federal-calculator.client';
+import { readJsonFixture } from '../support/fixtures/json.fixture';
 
 const baseUrl = getOfficialCalculatorBaseUrl();
-const operation = JSON.parse(
-  readFileSync(resolve(process.cwd(), 'tests/fixtures/rfb-observability-operation.json'), 'utf-8'),
-) as Record<string, unknown>;
-const baseline = JSON.parse(
-  readFileSync(resolve(process.cwd(), 'tests/fixtures/rfb-observability-baseline.json'), 'utf-8'),
-) as Record<string, unknown>;
+const operation = readJsonFixture<Record<string, unknown>>('rfb-observability-operation.json');
+const baseline = readJsonFixture<Record<string, unknown>>('rfb-observability-baseline.json');
 
 test.describe('Receita Federal Regular Regime Calculator (SUT)', () => {
   test('keeps the documented observability contract and regression baseline', async ({
     request,
   }) => {
-    const response = await request.post(`${baseUrl}/observabilidade/regime-geral`, {
-      data: operation,
-    });
+    const client = new ReceitaFederalCalculatorClient(request, baseUrl);
+    const response = await client.calculateWithObservability(operation);
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type']).toContain('application/json');
 

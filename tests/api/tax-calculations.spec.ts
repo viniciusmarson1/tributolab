@@ -1,19 +1,24 @@
 import { expect, test } from '@playwright/test';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { expectBadRequest } from '../support/assertions/http-contract.assertions';
+import { TributoLabApiClient } from '../support/api-clients/tributolab-api.client';
+import { TaxCalculationRequestBuilder } from '../support/builders/tax-calculation-request.builder';
+import { readJsonFixture } from '../support/fixtures/json.fixture';
 
 interface ApiTaxCalculationFixtures {
   validRequest: Record<string, unknown>;
   expectedCalculation: Record<string, unknown>;
-  invalidRequests: ReadonlyArray<{ name: string; payload: Record<string, unknown> }>;
+  invalidRequests: ReadonlyArray<{
+    name: string;
+    changes?: Record<string, unknown>;
+    payload?: Record<string, unknown>;
+  }>;
 }
 
-const fixtures = JSON.parse(
-  readFileSync(resolve(process.cwd(), 'tests/fixtures/api-tax-calculation-cases.json'), 'utf-8'),
-) as ApiTaxCalculationFixtures;
+const fixtures = readJsonFixture<ApiTaxCalculationFixtures>('api-tax-calculation-cases.json');
 
 test('POST /api/v1/tax-calculations returns the documented contract', async ({ request }) => {
-  const response = await request.post('/api/v1/tax-calculations', { data: fixtures.validRequest });
+  const client = new TributoLabApiClient(request);
+  const response = await client.createTaxCalculation(fixtures.validRequest);
 
   expect(response.status()).toBe(201);
   const body: unknown = await response.json();
@@ -21,18 +26,16 @@ test('POST /api/v1/tax-calculations returns the documented contract', async ({ r
 });
 
 test.describe('invalid requests', () => {
-  for (const { name, payload } of fixtures.invalidRequests) {
-    test(`returns 400 for ${name}`, async ({ request }) => {
-      const response = await request.post('/api/v1/tax-calculations', { data: payload });
-      expect(response.status()).toBe(400);
-      const body: unknown = await response.json();
-      expect(body).toMatchObject({
-        statusCode: 400,
-        error: 'Bad Request',
-        path: '/api/v1/tax-calculations',
-      });
-      expect(body).toHaveProperty('message');
-      expect(body).toHaveProperty('timestamp');
+  for (const scenario of fixtures.invalidRequests) {
+    test(`returns 400 for ${scenario.name}`, async ({ request }) => {
+      const client = new TributoLabApiClient(request);
+      const payload = scenario.payload
+        ? scenario.payload
+        : TaxCalculationRequestBuilder.from(fixtures.validRequest)
+            .with(scenario.changes ?? {})
+            .build();
+      const response = await client.createTaxCalculation(payload);
+      await expectBadRequest(response, '/api/v1/tax-calculations');
     });
   }
 });

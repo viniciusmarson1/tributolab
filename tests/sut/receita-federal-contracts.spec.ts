@@ -1,19 +1,21 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { getOfficialCalculatorBaseUrl } from '../../src/official-calculator/official-calculator.config';
+import { asRecord } from '../support/assertions/http-contract.assertions';
+import { ReceitaFederalCalculatorClient } from '../support/api-clients/receita-federal-calculator.client';
+import { readJsonFixture } from '../support/fixtures/json.fixture';
 
 const baseUrl = getOfficialCalculatorBaseUrl();
-const observabilityOperation = readFixture('rfb-observability-operation.json');
-const unifiedBase2027 = readFixture('rfb-unified-base-2027.json');
+const observabilityOperation = readJsonFixture<Record<string, unknown>>(
+  'rfb-observability-operation.json',
+);
+const unifiedBase2027 = readJsonFixture<Record<string, unknown>>('rfb-unified-base-2027.json');
 
 test.describe('Receita Federal API contracts and documented scenarios (SUT)', () => {
   test('rejects the entire regular-regime operation when one item is inconsistent', async ({
     request,
   }) => {
-    const response = await request.post(`${baseUrl}/regime-geral`, {
-      data: observabilityOperation,
-    });
+    const client = new ReceitaFederalCalculatorClient(request, baseUrl);
+    const response = await client.calculateRegularRegime(observabilityOperation);
 
     expect(response.status()).toBe(422);
     const body: unknown = await response.json();
@@ -26,7 +28,8 @@ test.describe('Receita Federal API contracts and documented scenarios (SUT)', ()
   test('returns the documented description for observability error REG-011', async ({
     request,
   }) => {
-    const response = await request.get(`${baseUrl}/observabilidade/erros?codigo=REG-011`);
+    const client = new ReceitaFederalCalculatorClient(request, baseUrl);
+    const response = await client.getError('REG-011');
 
     expect(response.status()).toBe(200);
     const body = asRecord(await response.json());
@@ -38,9 +41,8 @@ test.describe('Receita Federal API contracts and documented scenarios (SUT)', ()
   test('returns CBS/IBS classifications with the documented date parameter', async ({
     request,
   }) => {
-    const response = await request.get(
-      `${baseUrl}/dados-abertos/classificacoes-tributarias/cbs-ibs?data=2026-01-01`,
-    );
+    const client = new ReceitaFederalCalculatorClient(request, baseUrl);
+    const response = await client.getCbsIbsClassifications('2026-01-01');
 
     expect(response.status()).toBe(200);
     const classifications: unknown = await response.json();
@@ -59,9 +61,8 @@ test.describe('Receita Federal API contracts and documented scenarios (SUT)', ()
   test('rejects an open-data classification request without its required date', async ({
     request,
   }) => {
-    const response = await request.get(
-      `${baseUrl}/dados-abertos/classificacoes-tributarias/cbs-ibs`,
-    );
+    const client = new ReceitaFederalCalculatorClient(request, baseUrl);
+    const response = await client.getCbsIbsClassifications();
 
     expect(response.status()).toBe(400);
     const body: unknown = await response.json();
@@ -69,7 +70,8 @@ test.describe('Receita Federal API contracts and documented scenarios (SUT)', ()
   });
 
   test('returns documented selective-tax metadata for NCM 22030000', async ({ request }) => {
-    const response = await request.get(`${baseUrl}/dados-abertos/ncm?ncm=22030000&data=2027-01-01`);
+    const client = new ReceitaFederalCalculatorClient(request, baseUrl);
+    const response = await client.getNcm('22030000', '2027-01-01');
 
     expect(response.status()).toBe(200);
     expect(await response.json()).toMatchObject({
@@ -80,9 +82,8 @@ test.describe('Receita Federal API contracts and documented scenarios (SUT)', ()
   });
 
   test('calculates the documented 2027 unified base scenario', async ({ request }) => {
-    const response = await request.post(`${baseUrl}/base-calculo/base-calculo-unificada`, {
-      data: unifiedBase2027,
-    });
+    const client = new ReceitaFederalCalculatorClient(request, baseUrl);
+    const response = await client.calculateUnifiedBase(unifiedBase2027);
 
     expect(response.status()).toBe(200);
     expect(await response.json()).toMatchObject({
@@ -92,16 +93,3 @@ test.describe('Receita Federal API contracts and documented scenarios (SUT)', ()
     });
   });
 });
-
-function readFixture(fileName: string): Record<string, unknown> {
-  return asRecord(
-    JSON.parse(readFileSync(resolve(process.cwd(), 'tests/fixtures', fileName), 'utf-8')),
-  );
-}
-
-function asRecord(value: unknown): Record<string, unknown> {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    throw new TypeError('Expected a JSON object.');
-  }
-  return value as Record<string, unknown>;
-}
