@@ -1,6 +1,6 @@
 # TributoLab
 
-[![CI](https://github.com/your-github-user/tributolab/actions/workflows/ci.yml/badge.svg)](https://github.com/your-github-user/tributolab/actions/workflows/ci.yml)
+[![CI](https://github.com/viniciusmarson1/tributolab/actions/workflows/ci.yml/badge.svg)](https://github.com/viniciusmarson1/tributolab/actions/workflows/ci.yml)
 
 TributoLab is an open-source QA Automation platform for Brazilian tax-reform systems. It validates the public [Receita Federal Regular Regime Calculator](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular) as its primary system under test (SUT), with contract, regression, and scenario-based API testing.
 
@@ -21,13 +21,6 @@ TributoLab API --> educational tax engine --> deterministic calculation checks
 
 The Receita Federal calculator is the primary target of the QA suite. The TributoLab API and direct-rate engine are deliberately retained as an independent educational control; they do not reproduce or compete with the official calculator.
 
-```text
-Playwright scenarios → official-calculator adapter → Receita Federal SUT
-       └────────────→ regression baseline / HTML report
-
-TributoLab API → retained educational tax engine → rule metadata
-```
-
 - `src/tax-engine`: pure, framework-independent calculation engine.
 - `src/tax-calculation`: REST contract, validation, and application service.
 - `src/tax-rules`: versioned metadata for the active educational rule.
@@ -40,12 +33,20 @@ Node.js, TypeScript, NestJS, Swagger/OpenAPI, Playwright, PostgreSQL (container 
 
 ## Quick start
 
-Prerequisites: Node.js 22+ and npm.
+Prerequisites: Node.js 22+ and npm. Copy the environment template if you want to change local defaults; `.env` is optional for the independent API suite.
 
 ```bash
 npm ci
 npm run start:dev
 ```
+
+To customize the local configuration, create `.env` from the template; it is never committed:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+On macOS or Linux, use `cp .env.example .env`.
 
 The API listens at `http://localhost:3000`. Swagger is available at `http://localhost:3000/api/docs`.
 
@@ -90,6 +91,7 @@ npm run format       # validates Prettier
 npm run lint         # runs ESLint
 npm run build        # compiles the API
 npm test             # unit and API suites
+npm run test:unit    # pure unit suite; does not start the API
 npm run test:coverage
 ```
 
@@ -189,7 +191,7 @@ The committed report capture below was generated from a real local run of the of
 
 ### Local-only mode
 
-Without `RFB_CALCULATOR_BASE_URL`, the SUT tests are marked as `skipped`; the independent TributoLab API, unit, and API tests remain runnable:
+`npm run test:sut` requires `RFB_CALCULATOR_BASE_URL`. If it is absent or invalid, the command fails before executing tests instead of producing a false green result. The independent TributoLab API, unit, and API tests remain runnable without it:
 
 ```powershell
 npm.cmd test
@@ -202,13 +204,28 @@ GitHub Actions runs this SUT suite in a dedicated Ubuntu job: it installs Java 2
 
 See [the integration guide](docs/official-calculator-integration.pt-BR.md) for baseline governance and version comparisons.
 
+## Environment configuration
+
+Configuration lives in environment variables, documented in [`.env.example`](.env.example). The operational defaults are intentionally limited to a safe local experience; invalid configured values always fail during startup.
+
+| Variable                  | Purpose                               | Default                             |
+| ------------------------- | ------------------------------------- | ----------------------------------- |
+| `PORT`                    | TributoLab API port                   | `3000`                              |
+| `TRIBUTOLAB_TEST_PORT`    | Dedicated port used by API tests      | `3101`                              |
+| `TRIBUTOLAB_API_BASE_URL` | API-test target URL                   | Derived from `TRIBUTOLAB_TEST_PORT` |
+| `PLAYWRIGHT_TIMEOUT_MS`   | Per-test Playwright timeout           | `30000`                             |
+| `PLAYWRIGHT_RETRIES`      | Playwright retry count                | `0`                                 |
+| `RFB_CALCULATOR_BASE_URL` | Official Receita Federal SUT base URL | Required for `npm run test:sut`     |
+
+The `RFB_CALCULATOR_BASE_URL` must use the documented calculator base path, for example `http://127.0.0.1:8080/api/calculadora`. It is not configured for ordinary unit/API tests.
+
 ## Roadmap
 
 - [x] Educational direct IBS/CBS calculation engine retained as a test control
 - [x] Official Receita Federal SUT adapter and scenario-based API regression suite
 - [x] Validated TributoLab REST API and Swagger documentation
 - [x] Playwright HTML reports and GitHub Actions CI
-- [ ] Run the official SUT in a dedicated CI environment with Java 25 and Flyway
+- [x] Run the official SUT in a dedicated CI environment with Java 25 and Flyway
 - [ ] Capture approved baselines for each official-calculator release
 - [ ] PostgreSQL persistence and calculation audit trail for test executions
 
