@@ -38,6 +38,9 @@ export class TaxEngineService {
   }
 
   private assertValidOperation(operation: TaxOperation): void {
+    if (!isValidIsoDate(operation.operationDate)) {
+      throw new RangeError('operationDate must be a valid ISO date in YYYY-MM-DD format.');
+    }
     if (
       !Number.isSafeInteger(operation.operationValueInCents) ||
       operation.operationValueInCents < 0
@@ -62,4 +65,12 @@ export class TaxEngineService {
     }
     return Number(value);
   }
+}
+
+function isValidIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }

@@ -48,4 +48,12 @@ test('rejects negative and invalid rates', () => {
       cbsRateBasisPoints: 0,
     }),
   ).toThrow(RangeError);
+  expect(() =>
+    engine.calculate({
+      operationDate: 'not-a-date',
+      operationValueInCents: 1,
+      ibsRateBasisPoints: 0,
+      cbsRateBasisPoints: 0,
+    }),
+  ).toThrow('operationDate must be a valid ISO date in YYYY-MM-DD format.');
 });

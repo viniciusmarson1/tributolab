@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsDateString, IsInt, Max, Min } from 'class-validator';
+import { IsDateString, IsInt, Matches, Max, Min } from 'class-validator';
 import {
   MAX_OPERATION_VALUE_CENTS,
   MAX_RATE_BASIS_POINTS,
@@ -9,6 +9,7 @@ import {
 export class CreateTaxCalculationDto {
   @ApiProperty({ example: '2026-01-15', format: 'date' })
   @IsDateString({}, { message: 'operationDate must be a valid ISO 8601 date.' })
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'operationDate must use YYYY-MM-DD format.' })
   operationDate!: string;
 
   @ApiProperty({ example: 100000, description: 'Operation value in integer cents.' })
