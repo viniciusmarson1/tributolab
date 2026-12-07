@@ -106,7 +106,7 @@ npm run test:unit    # pure unit suite; does not start the API
 npm run test:coverage
 ```
 
-The Playwright suite includes data-driven calculation scenarios, input validation, boundary values, rounding, regression coverage, and response-contract assertions. CI executes formatting, linting, build, tests, coverage, and uploads the test reports on pushes and pull requests.
+The Playwright suite includes unit, API, contract, official-SUT integration, regression, invalid-input, boundary, financial-rounding, and deterministic-invariant coverage. It has no fixed sleeps and Playwright retries are fixed at zero. CI executes formatting, linting, build, tests, coverage, and uploads the test reports on pushes and pull requests. See [the test strategy](docs/test-strategy.md).
 
 ## Official calculator as SUT
 
@@ -225,7 +225,6 @@ Configuration lives in environment variables, documented in [`.env.example`](.en
 | `TRIBUTOLAB_TEST_PORT`    | Dedicated port used by API tests      | `3101`                              |
 | `TRIBUTOLAB_API_BASE_URL` | API-test target URL                   | Derived from `TRIBUTOLAB_TEST_PORT` |
 | `PLAYWRIGHT_TIMEOUT_MS`   | Per-test Playwright timeout           | `30000`                             |
-| `PLAYWRIGHT_RETRIES`      | Playwright retry count                | `0`                                 |
 | `RFB_CALCULATOR_BASE_URL` | Official Receita Federal SUT base URL | Required for `npm run test:sut`     |
 
 The `RFB_CALCULATOR_BASE_URL` must use the documented calculator base path, for example `http://127.0.0.1:8080/api/calculadora`. It is not configured for ordinary unit/API tests.

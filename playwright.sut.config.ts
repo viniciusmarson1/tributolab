@@ -1,6 +1,5 @@
 import { defineConfig } from '@playwright/test';
 import {
-  getPlaywrightRetries,
   getPlaywrightTimeoutMs,
   requireEnvironmentUrl,
 } from './src/common/config/environment';
@@ -16,5 +15,5 @@ export default defineConfig({
   fullyParallel: false,
   reporter: [['list'], ['html', { open: 'never' }]],
   timeout: getPlaywrightTimeoutMs(),
-  retries: getPlaywrightRetries(),
+  retries: 0,
 });

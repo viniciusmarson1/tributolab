@@ -9,7 +9,6 @@ if (existsSync(environmentFile)) {
 const DEFAULT_LOCAL_API_PORT = 3000;
 const DEFAULT_TEST_API_PORT = 3101;
 const DEFAULT_PLAYWRIGHT_TIMEOUT_MS = 30_000;
-const DEFAULT_PLAYWRIGHT_RETRIES = 0;
 
 export function getApplicationPort(): number {
   return readPositiveInteger('PORT', DEFAULT_LOCAL_API_PORT);
@@ -17,10 +16,6 @@ export function getApplicationPort(): number {
 
 export function getPlaywrightTimeoutMs(): number {
   return readPositiveInteger('PLAYWRIGHT_TIMEOUT_MS', DEFAULT_PLAYWRIGHT_TIMEOUT_MS);
-}
-
-export function getPlaywrightRetries(): number {
-  return readNonNegativeInteger('PLAYWRIGHT_RETRIES', DEFAULT_PLAYWRIGHT_RETRIES);
 }
 
 export function getTributoLabTestBaseUrl(): string {
@@ -47,18 +42,6 @@ function readPositiveInteger(name: string, fallback: number): number {
   const parsed = Number(value);
   if (!Number.isSafeInteger(parsed) || parsed <= 0) {
     throw new Error(`${name} must be a positive integer.`);
-  }
-  return parsed;
-}
-
-function readNonNegativeInteger(name: string, fallback: number): number {
-  const value = process.env[name]?.trim();
-  if (!value) {
-    return fallback;
-  }
-  const parsed = Number(value);
-  if (!Number.isSafeInteger(parsed) || parsed < 0) {
-    throw new Error(`${name} must be a non-negative integer.`);
   }
   return parsed;
 }

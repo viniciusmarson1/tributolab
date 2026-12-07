@@ -1,6 +1,5 @@
 import { defineConfig } from '@playwright/test';
 import {
-  getPlaywrightRetries,
   getPlaywrightTimeoutMs,
   getTributoLabTestBaseUrl,
 } from './src/common/config/environment';
@@ -13,7 +12,7 @@ export default defineConfig({
   fullyParallel: true,
   reporter: [['list'], ['html', { open: 'never' }]],
   timeout: getPlaywrightTimeoutMs(),
-  retries: getPlaywrightRetries(),
+  retries: 0,
   use: { baseURL },
   webServer: {
     // The launcher invokes `npm run start:dev` on Windows and Linux with a dedicated test port.
