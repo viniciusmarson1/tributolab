@@ -5,9 +5,10 @@ import { TaxCalculationRequestBuilder } from '../support/builders/tax-calculatio
 import { readJsonFixture } from '../support/fixtures/json.fixture';
 
 interface ApiTaxCalculationFixtures {
-  validRequest: Record<string, unknown>;
-  expectedCalculation: Record<string, unknown>;
+  validRequest: { id: string; input: Record<string, unknown> };
+  expectedCalculation: { scenarioId: string; expected: Record<string, unknown> };
   invalidRequests: ReadonlyArray<{
+    id: string;
     name: string;
     changes?: Record<string, unknown>;
     payload?: Record<string, unknown>;
@@ -15,23 +16,28 @@ interface ApiTaxCalculationFixtures {
 }
 
 const fixtures = readJsonFixture<ApiTaxCalculationFixtures>('api-tax-calculation-cases.json');
+if (fixtures.expectedCalculation.scenarioId !== fixtures.validRequest.id) {
+  throw new Error('The API expected result is not linked to its request scenario.');
+}
 
-test('POST /api/v1/tax-calculations returns the documented contract', async ({ request }) => {
+test(`${fixtures.validRequest.id} POST /api/v1/tax-calculations returns the documented contract`, async ({
+  request,
+}) => {
   const client = new TributoLabApiClient(request);
-  const response = await client.createTaxCalculation(fixtures.validRequest);
+  const response = await client.createTaxCalculation(fixtures.validRequest.input);
 
   expect(response.status()).toBe(201);
   const body: unknown = await response.json();
-  expect(body).toEqual(fixtures.expectedCalculation);
+  expect(body).toEqual(fixtures.expectedCalculation.expected);
 });
 
 test.describe('invalid requests', () => {
   for (const scenario of fixtures.invalidRequests) {
-    test(`returns 400 for ${scenario.name}`, async ({ request }) => {
+    test(`${scenario.id} returns 400 for ${scenario.name}`, async ({ request }) => {
       const client = new TributoLabApiClient(request);
       const payload = scenario.payload
         ? scenario.payload
-        : TaxCalculationRequestBuilder.from(fixtures.validRequest)
+        : TaxCalculationRequestBuilder.from(fixtures.validRequest.input)
             .with(scenario.changes ?? {})
             .build();
       const response = await client.createTaxCalculation(payload);

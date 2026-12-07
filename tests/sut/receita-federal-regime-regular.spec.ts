@@ -9,7 +9,7 @@ const operation = readJsonFixture<Record<string, unknown>>('rfb-observability-op
 const baseline = readJsonFixture<Record<string, unknown>>('rfb-observability-baseline.json');
 
 test.describe('Receita Federal Regular Regime Calculator (SUT)', () => {
-  test('keeps the documented observability contract and regression baseline', async ({
+  test('RFB-REG-001 keeps the documented observability contract and regression baseline', async ({
     request,
   }) => {
     const client = new ReceitaFederalCalculatorClient(request, baseUrl);

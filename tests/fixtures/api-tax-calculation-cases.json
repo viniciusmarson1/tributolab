@@ -1,11 +1,11 @@
 {
-  "validRequest": {
+  "validRequest": { "id": "API-CALC-001", "input": {
     "operationDate": "2026-01-15",
     "operationValueInCents": 100000,
     "ibsRateBasisPoints": 10,
     "cbsRateBasisPoints": 90
-  },
-  "expectedCalculation": {
+  } },
+  "expectedCalculation": { "scenarioId": "API-CALC-001", "expected": {
     "calculationBaseInCents": 100000,
     "ibsAmountInCents": 100,
     "cbsAmountInCents": 900,
@@ -13,14 +13,14 @@
     "totalOperationAmountInCents": 101000,
     "ruleVersion": "direct-rate-educational-v1",
     "disclaimer": "Educational simulation only; not an official fiscal assessment."
-  },
+  } },
   "invalidRequests": [
-    { "name": "negative monetary value", "changes": { "operationValueInCents": -1 } },
-    { "name": "negative rate", "changes": { "ibsRateBasisPoints": -1 } },
-    { "name": "rate above configured limit", "changes": { "cbsRateBasisPoints": 100001 } },
-    { "name": "non-numeric monetary value", "changes": { "operationValueInCents": "abc" } },
-    { "name": "invalid date", "changes": { "operationDate": "not-a-date" } },
-    { "name": "missing required field", "payload": { "operationDate": "2026-01-15" } },
-    { "name": "unknown field", "changes": { "untrusted": true } }
+    { "id": "API-CALC-NEG-001", "name": "negative monetary value", "changes": { "operationValueInCents": -1 } },
+    { "id": "API-CALC-NEG-002", "name": "negative rate", "changes": { "ibsRateBasisPoints": -1 } },
+    { "id": "API-CALC-NEG-003", "name": "rate above configured limit", "changes": { "cbsRateBasisPoints": 100001 } },
+    { "id": "API-CALC-NEG-004", "name": "non-numeric monetary value", "changes": { "operationValueInCents": "abc" } },
+    { "id": "API-CALC-NEG-005", "name": "invalid date", "changes": { "operationDate": "not-a-date" } },
+    { "id": "API-CALC-NEG-006", "name": "missing required field", "payload": { "operationDate": "2026-01-15" } },
+    { "id": "API-CALC-NEG-007", "name": "unknown field", "changes": { "untrusted": true } }
   ]
 }

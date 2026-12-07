@@ -11,7 +11,7 @@ const observabilityOperation = readJsonFixture<Record<string, unknown>>(
 const unifiedBase2027 = readJsonFixture<Record<string, unknown>>('rfb-unified-base-2027.json');
 
 test.describe('Receita Federal API contracts and documented scenarios (SUT)', () => {
-  test('rejects the entire regular-regime operation when one item is inconsistent', async ({
+  test('RFB-CON-001 rejects the entire regular-regime operation when one item is inconsistent', async ({
     request,
   }) => {
     const client = new ReceitaFederalCalculatorClient(request, baseUrl);
@@ -25,7 +25,7 @@ test.describe('Receita Federal API contracts and documented scenarios (SUT)', ()
     });
   });
 
-  test('returns the documented description for observability error REG-011', async ({
+  test('RFB-CON-002 returns the documented description for observability error REG-011', async ({
     request,
   }) => {
     const client = new ReceitaFederalCalculatorClient(request, baseUrl);
@@ -38,7 +38,7 @@ test.describe('Receita Federal API contracts and documented scenarios (SUT)', ()
     expect(typeof body.descricao).toBe('string');
   });
 
-  test('returns CBS/IBS classifications with the documented date parameter', async ({
+  test('RFB-CON-003 returns CBS/IBS classifications with the documented date parameter', async ({
     request,
   }) => {
     const client = new ReceitaFederalCalculatorClient(request, baseUrl);
@@ -58,7 +58,7 @@ test.describe('Receita Federal API contracts and documented scenarios (SUT)', ()
     });
   });
 
-  test('rejects an open-data classification request without its required date', async ({
+  test('RFB-CON-004 rejects an open-data classification request without its required date', async ({
     request,
   }) => {
     const client = new ReceitaFederalCalculatorClient(request, baseUrl);
@@ -69,7 +69,9 @@ test.describe('Receita Federal API contracts and documented scenarios (SUT)', ()
     expect(body).toMatchObject({ status: 400, title: 'Bad Request' });
   });
 
-  test('returns documented selective-tax metadata for NCM 22030000', async ({ request }) => {
+  test('RFB-CON-005 returns documented selective-tax metadata for NCM 22030000', async ({
+    request,
+  }) => {
     const client = new ReceitaFederalCalculatorClient(request, baseUrl);
     const response = await client.getNcm('22030000', '2027-01-01');
 
@@ -81,7 +83,7 @@ test.describe('Receita Federal API contracts and documented scenarios (SUT)', ()
     });
   });
 
-  test('calculates the documented 2027 unified base scenario', async ({ request }) => {
+  test('RFB-CON-006 calculates the documented 2027 unified base scenario', async ({ request }) => {
     const client = new ReceitaFederalCalculatorClient(request, baseUrl);
     const response = await client.calculateUnifiedBase(unifiedBase2027);
 

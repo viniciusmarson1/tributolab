@@ -2,6 +2,8 @@
 
 TributoLab uses deterministic, order-independent tests. Each scenario creates its own input and does not share mutable application state with another scenario.
 
+Scenario IDs such as `TAX-CALC-001`, `API-CALC-NEG-004`, and `RFB-CON-003` are included in Playwright test names, linking the HTML report directly to versioned input and expected-result fixtures.
+
 | Test type | Location | Scope |
 | --- | --- | --- |
 | Unit | `tests/unit` | Tax engine arithmetic, financial rounding, input limits, deterministic properties, immutable inputs, and regression-difference utility. |

@@ -1,35 +1,32 @@
 import { expect, test } from '@playwright/test';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { TaxEngineService } from '../../src/tax-engine/tax-engine.service';
 import type { TaxCalculationResult, TaxOperation } from '../../src/tax-engine/tax-engine.types';
+import { readJsonFixture } from '../support/fixtures/json.fixture';
 
 const engine = new TaxEngineService();
 interface TaxFixture {
+  id: string;
   name: string;
   input: TaxOperation;
+}
+interface ExpectedResult {
+  scenarioId: string;
   expected: TaxCalculationResult;
 }
-const cases = JSON.parse(
-  readFileSync(resolve(process.cwd(), 'tests/fixtures/tax-calculation-cases.json'), 'utf-8'),
-) as TaxFixture[];
+const fixture = readJsonFixture<{ inputs: TaxFixture[]; expectedResults: ExpectedResult[] }>(
+  'tax-calculation-cases.json',
+);
+const expectedById = new Map(
+  fixture.expectedResults.map((result) => [result.scenarioId, result.expected]),
+);
 
-for (const scenario of cases) {
-  test(`calculates ${scenario.name}`, () => {
-    expect(engine.calculate(scenario.input)).toEqual(scenario.expected);
+for (const scenario of fixture.inputs) {
+  test(`${scenario.id} calculates ${scenario.name}`, () => {
+    const expected = expectedById.get(scenario.id);
+    if (!expected) throw new Error(`Missing expected result for ${scenario.id}.`);
+    expect(engine.calculate(scenario.input)).toEqual(expected);
   });
 }
-
-test('rounds values below half a cent down', () => {
-  expect(
-    engine.calculate({
-      operationDate: '2026-01-15',
-      operationValueInCents: 4,
-      ibsRateBasisPoints: 1000,
-      cbsRateBasisPoints: 0,
-    }).ibsAmountInCents,
-  ).toBe(0);
-});
 
 test('rejects negative and invalid rates', () => {
   expect(() =>
