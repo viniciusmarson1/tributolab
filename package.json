@@ -10,15 +10,15 @@
   "scripts": {
     "build": "nest build",
     "start": "node dist/main.js",
-    "start:dev": "nest start --watch",
+    "start:dev": "node ./node_modules/@nestjs/cli/bin/nest.js start --watch",
     "lint": "eslint \"{src,tests}/**/*.ts\"",
     "format": "prettier --check \"{src,tests}/**/*.ts\" \"*.{json,md,yml}\"",
     "format:write": "prettier --write \"{src,tests}/**/*.ts\" \"*.{json,md,yml}\"",
-    "test": "playwright test",
-    "test:unit": "playwright test tests/unit",
-    "test:api": "playwright test tests/api",
-    "test:sut": "playwright test --config playwright.sut.config.ts",
-    "test:coverage": "c8 --check-coverage --lines 90 --all --extension .ts --include src/tax-engine/** node --import tsx ./node_modules/@playwright/test/cli.js test tests/unit"
+    "test": "node ./node_modules/@playwright/test/cli.js test",
+    "test:unit": "node ./node_modules/@playwright/test/cli.js test --config playwright.unit.config.ts",
+    "test:api": "node ./node_modules/@playwright/test/cli.js test tests/api",
+    "test:sut": "node ./node_modules/@playwright/test/cli.js test --config playwright.sut.config.ts",
+    "test:coverage": "c8 --check-coverage --lines 90 --all --extension .ts --include src/tax-engine/** node --import tsx ./node_modules/@playwright/test/cli.js test --config playwright.unit.config.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.6",
