@@ -13,8 +13,6 @@ const baseline = JSON.parse(
 ) as Record<string, unknown>;
 
 test.describe('Receita Federal Regular Regime Calculator (SUT)', () => {
-  test.skip(!baseUrl, 'Set RFB_CALCULATOR_BASE_URL after starting the official calculator.');
-
   test('keeps the documented observability contract and regression baseline', async ({
     request,
   }) => {

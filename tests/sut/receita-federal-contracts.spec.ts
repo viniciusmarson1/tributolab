@@ -8,8 +8,6 @@ const observabilityOperation = readFixture('rfb-observability-operation.json');
 const unifiedBase2027 = readFixture('rfb-unified-base-2027.json');
 
 test.describe('Receita Federal API contracts and documented scenarios (SUT)', () => {
-  test.skip(!baseUrl, 'Set RFB_CALCULATOR_BASE_URL after starting the official calculator.');
-
   test('rejects the entire regular-regime operation when one item is inconsistent', async ({
     request,
   }) => {
